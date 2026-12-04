@@ -140,7 +140,9 @@
     border-radius: 999px; padding: 5px 14px; cursor: pointer;
   }
   .tabs button { font-weight: 600; }
-  .group-note { color: var(--muted); font-size: 14px; margin: 10px 0 14px; }
+  .dset + .dset { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 20px; }
+  .dname { font-size: 18px; margin: 0 0 2px; color: var(--accent); }
+  .group-note { color: var(--muted); font-size: 14px; margin: 2px 0 12px; }
   #gallery video { width: 100%; aspect-ratio: 1 / 1; border: 0; box-shadow: none; border-radius: 4px; background: #e9ecef; }
   .colhead { text-align: center; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
   .colhead.ours, .m.ours { color: var(--accent); }
@@ -187,10 +189,8 @@
 <section id="results">
   <div class="wrap">
     <h2>Results</h2>
-    <p>Choose a dataset. All reconstructions of a scene are rendered along the same camera path and play in sync.</p>
+    <p>All reconstructions of a scene are rendered along the same camera path and play in sync. Click a video to enlarge it next to ours.</p>
     <div class="viewer">
-      <div class="tabs" id="groups" role="tablist"></div>
-      <p class="group-note" id="groupNote"></p>
       <div id="gallery"></div>
     </div>
   </div>
@@ -227,25 +227,10 @@
       baselines: [ALL[0]], scenes: [['pepper3', 'Episode 3'], ['pepper4', 'Episode 4'], ['pepper5', 'Episode 5'], ['pepper7', 'Episode 7'], ['pepper14', 'Episode 14']] },
   ];
   const gallery = document.getElementById('gallery');
-  let current = 0;
-
-  const vid = src => `<video src="${src}" muted loop playsinline autoplay preload="auto" title="Click to enlarge"></video>`;
   const clip = (scene, m) => `static/clips/${scene}_${m}.mp4`;
+  const vid = (scene, m) => `<video data-src="${clip(scene, m)}" data-scene="${scene}" data-m="${m}" muted loop playsinline preload="none" title="Click to enlarge"></video>`;
 
-  function show(gi) {
-    current = gi;
-    const G = GROUPS[gi];
-    document.getElementById('groupNote').textContent = G.note;
-    const tabs = document.getElementById('groups');
-    tabs.innerHTML = '';
-    GROUPS.forEach((g, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = g.name;
-      if (i === gi) b.className = 'on';
-      b.addEventListener('click', () => show(i));
-      tabs.appendChild(b);
-    });
-
+  function grid(G) {
     let html = '';
     if (G.baselines.length > 1) {
       // one row per scene: all baselines + ours
@@ -254,48 +239,55 @@
       html += `<div class="rowlabel"></div>` + G.baselines.map(b => `<div class="colhead">${b[1]}</div>`).join('') + `<div class="colhead ours">Ours</div>`;
       G.scenes.forEach(([id, label]) => {
         html += `<div class="rowlabel">${label}</div>`;
-        html += G.baselines.map(b => `<div class="cell"><span class="m">${b[1]}</span>${vid(clip(id, b[0]))}</div>`).join('');
-        html += `<div class="cell"><span class="m ours">Ours</span>${vid(clip(id, 'ours'))}</div>`;
+        html += G.baselines.map(b => `<div class="cell"><span class="m">${b[1]}</span>${vid(id, b[0])}</div>`).join('');
+        html += `<div class="cell"><span class="m ours">Ours</span>${vid(id, 'ours')}</div>`;
       });
       html += `</div>`;
     } else {
       // two rows (3DGS, Ours), one column per scene
-      const n = G.scenes.length;
-      html += `<div class="sgrid" style="--cols:${n}">`;
+      html += `<div class="sgrid" style="--cols:${G.scenes.length}">`;
       html += `<div class="rowlabel"></div>` + G.scenes.map(([, l]) => `<div class="colhead scene">${l}</div>`).join('');
       [['3dgs', '3DGS'], ['ours', 'Ours']].forEach(([m, ml]) => {
         html += `<div class="rowlabel${m === 'ours' ? ' ours' : ''}">${ml}</div>`;
-        html += G.scenes.map(([id, l]) => `<div class="cell" style="--o:${G.scenes.findIndex(x => x[0] === id) * 2 + (m === 'ours' ? 1 : 0)}"><span class="m${m === 'ours' ? ' ours' : ''}">${l} &middot; ${ml}</span>${vid(clip(id, m))}</div>`).join('');
+        html += G.scenes.map(([id, l], k) => `<div class="cell" style="--o:${k * 2 + (m === 'ours' ? 1 : 0)}"><span class="m${m === 'ours' ? ' ours' : ''}">${l} &middot; ${ml}</span>${vid(id, m)}</div>`).join('');
       });
       html += `</div>`;
     }
-    gallery.innerHTML = html;
-    sync();
+    return html;
   }
 
-  // keep every video of the current dataset in step with the first one
-  function sync() {
-    const vids = [...gallery.querySelectorAll('video')];
-    if (!vids.length) return;
+  // all datasets, one block each, headed by the dataset name
+  gallery.innerHTML = GROUPS.map((G, i) =>
+    `<div class="dset" data-g="${i}"><h3 class="dname">${G.name}</h3><p class="group-note">${G.note}</p>${grid(G)}</div>`).join('');
+
+  // videos of a block load and play only while the block is near the viewport; each block plays in sync
+  function startBlock(block) {
+    const vids = [...block.querySelectorAll('video')];
+    vids.forEach(v => { if (!v.getAttribute('src')) v.src = v.dataset.src; });
     const master = vids[0];
-    vids.forEach(v => {
-      v.play().catch(() => {});
-      if (v !== master) v.addEventListener('loadeddata', () => { v.currentTime = master.currentTime; });
-    });
-    master.addEventListener('timeupdate', () => {
-      vids.forEach(v => {
-        if (v !== master && v.readyState >= 2 && Math.abs(v.currentTime - master.currentTime) > 0.1) v.currentTime = master.currentTime;
+    if (!block.dataset.synced) {
+      block.dataset.synced = '1';
+      vids.forEach(v => { if (v !== master) v.addEventListener('loadeddata', () => { v.currentTime = master.currentTime; }); });
+      master.addEventListener('timeupdate', () => {
+        vids.forEach(v => {
+          if (v !== master && v.readyState >= 2 && Math.abs(v.currentTime - master.currentTime) > 0.1) v.currentTime = master.currentTime;
+        });
       });
-    });
+    }
+    vids.forEach(v => v.play().catch(() => {}));
   }
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) startBlock(e.target);
+    else e.target.querySelectorAll('video').forEach(v => v.pause());
+  }), { rootMargin: '300px 0px' });
+  gallery.querySelectorAll('.dset').forEach(b => io.observe(b));
 
   // click a video: enlarge it next to Ours of the same scene
   const vbox = document.getElementById('vbox');
   gallery.addEventListener('click', e => {
     const v = e.target.closest('video'); if (!v) return;
-    const src = v.getAttribute('src');
-    const [, scene, method] = src.match(/clips\/(.+)_([a-z0-9]+)\.mp4$/);
-    const G = GROUPS[current];
+    const G = GROUPS[+v.closest('.dset').dataset.g];
+    const scene = v.dataset.scene, method = v.dataset.m;
     const sceneLabel = G.scenes.find(x => x[0] === scene)[1];
     const name = method === 'ours' ? 'Ours' : (ALL.find(x => x[0] === method) || [, method])[1];
     const items = method === 'ours' ? [['ours', 'Ours']] : [[method, name], ['ours', 'Ours']];
@@ -309,8 +301,6 @@
     vs[0].addEventListener('timeupdate', () => { if (vs[1] && Math.abs(vs[1].currentTime - vs[0].currentTime) > 0.1) vs[1].currentTime = vs[0].currentTime; });
   });
   vbox.addEventListener('click', e => { if (e.target === vbox || e.target.closest('.vb-close')) { vbox.close(); vbox.querySelector('.vb-body').innerHTML = ''; } });
-
-  show(0);
 </script>
 </body>
 </html>
