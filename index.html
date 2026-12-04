@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LimPlantGS: Limited-View 3D Plant Reconstruction via Geometric-Generative Prior-Guided 3D Gaussian Splatting</title>
+<meta name="description" content="Results of limited-view 3D plant reconstruction with LimPlantGS.">
+<meta property="og:title" content="LimPlantGS: Limited-View 3D Plant Reconstruction via Geometric-Generative Prior-Guided 3D Gaussian Splatting">
+<meta property="og:description" content="Results of limited-view 3D plant reconstruction with LimPlantGS.">
+<meta property="og:image" content="https://lishoulun.github.io/limplantgs/static/images/preview.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍋</text></svg>">
+<style>
+  :root {
+    --accent: #2f6b3c;
+    --ink: #1f2328;
+    --muted: #59636e;
+    --line: #e3e6ea;
+    --bg-soft: #f7f8fa;
+    --maxw: 960px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.65;
+    font-size: 17px;
+    background: #fff;
+  }
+  img, video { max-width: 100%; display: block; }
+  a { color: var(--accent); }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 22px; }
+
+  /* Hero */
+  header.hero { text-align: center; padding: 64px 0 32px; }
+  .venue {
+    display: inline-block; font-size: 14px; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 14px;
+  }
+  h1 { font-size: clamp(24px, 3.4vw, 30px); line-height: 1.2; margin: 0 0 20px; font-weight: 700; }
+  .authors { font-size: 20px; margin: 0 0 4px; }
+  .authors span + span { margin-left: 28px; }
+  .affil { color: var(--muted); font-size: 16px; margin: 0 0 18px; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 20px; border-radius: 999px; background: var(--ink); color: #fff;
+    text-decoration: none; font-weight: 600; font-size: 15px; transition: background .15s;
+  }
+  .btn:hover { background: var(--accent); }
+  .btn svg { width: 17px; height: 17px; fill: currentColor; }
+
+  .rule { max-width: 720px; margin: 6px auto 0; border-top: 2px solid var(--accent); }
+
+  /* Sections */
+  section { padding: 44px 0; }
+  section.soft { background: var(--bg-soft); }
+  h2 { font-size: 28px; margin: 0 0 18px; text-align: center; }
+  p { margin: 0 0 14px; }
+  .abstract { max-width: 820px; margin: 0 auto; text-align: justify; hyphens: auto; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: 15px; margin-top: 10px; line-height: 1.5; }
+  .frame { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+
+  video { width: 100%; border-radius: 8px; background: #000; border: 1px solid var(--line); box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 8px 0 26px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 14px; text-align: center; }
+  .stat .num { font-size: 34px; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .lbl { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+  /* Grids */
+  .grid { display: grid; gap: 8px; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .grid img { width: 100%; border-radius: 6px; cursor: zoom-in; }
+  .dataset .item figcaption { margin-top: 6px; font-size: 14px; }
+  .dataset .item b { color: var(--ink); }
+
+  /* Tables */
+  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 26px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; }
+  caption { caption-side: top; text-align: left; font-weight: 600; font-size: 15px; padding-bottom: 8px; }
+  th, td { padding: 7px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+  thead th { border-bottom: 2px solid var(--ink); font-weight: 600; }
+  td.best { color: var(--accent); font-weight: 700; }
+
+  /* BibTeX */
+  .bib { position: relative; }
+  pre {
+    background: #1f2328; color: #e6edf3; padding: 18px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 14px; line-height: 1.5; margin: 0;
+  }
+  .copy {
+    position: absolute; top: 10px; right: 10px; border: 0; border-radius: 6px;
+    background: #3a4048; color: #fff; padding: 5px 12px; font-size: 13px; cursor: pointer;
+  }
+  .copy:hover { background: var(--accent); }
+
+  footer { padding: 30px 0 48px; color: var(--muted); font-size: 14px; text-align: center; border-top: 1px solid var(--line); }
+
+  /* Lightbox */
+  dialog { border: 0; padding: 0; background: transparent; max-width: 94vw; max-height: 94vh; }
+  dialog::backdrop { background: rgba(0,0,0,.82); }
+  dialog img { max-width: 94vw; max-height: 94vh; border-radius: 6px; cursor: zoom-out; }
+
+  @media (max-width: 720px) {
+    body { font-size: 16px; }
+    .abstract { text-align: left; }
+    .stats { grid-template-columns: 1fr; }
+    .tables { grid-template-columns: 1fr; }
+    .g3, .g4 { grid-template-columns: repeat(2, 1fr); }
+    .authors span + span { margin-left: 16px; }
+  }
+  h3 { font-size: 20px; margin: 34px 0 10px; }
+  .g2 { grid-template-columns: repeat(2, 1fr); }
+  .tables.single { grid-template-columns: minmax(0, 560px); justify-content: center; margin-bottom: 18px; }
+  .pairs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+  .pair img { width: 100%; cursor: zoom-in; }
+  .pair img:first-child { border-radius: 6px 0 0 6px; }
+  .pair img:last-child { border-radius: 0 6px 6px 0; }
+  .pairs figcaption { text-align: center; margin-top: 4px; font-size: 14px; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 8px; }
+
+  @media (max-width: 720px) {
+    .pairs { grid-template-columns: 1fr; }
+  }
+  .venue.method-name { text-transform: none; font-size: 22px; letter-spacing: .01em; font-weight: 700; margin-bottom: 8px; }
+  .pcs figcaption { text-align: center; }
+  .pcs img { border: 1px solid var(--line); }
+  .viewer { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .tabs button {
+    font: inherit; font-size: 14px; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 999px; padding: 5px 14px; cursor: pointer;
+  }
+  .tabs button { font-weight: 600; }
+  .group-note { color: var(--muted); font-size: 14px; margin: 10px 0 14px; }
+  #gallery video { width: 100%; aspect-ratio: 1 / 1; border: 0; box-shadow: none; border-radius: 4px; background: #e9ecef; }
+  .colhead { text-align: center; font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .colhead.ours, .m.ours { color: var(--accent); }
+  .mgrid { display: grid; grid-template-columns: 74px repeat(var(--cols), 1fr); gap: 6px 4px; align-items: center; }
+  .rowlabel { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .cell .m { display: none; }
+  .sgrid { display: grid; grid-template-columns: 40px repeat(var(--cols), 1fr); gap: 6px 4px; align-items: center; }
+  .sgrid .colhead.scene { font-weight: 500; color: var(--muted); font-size: 12px; line-height: 1.3; }
+  .rowlabel.ours { color: var(--accent); }
+  #gallery video { cursor: zoom-in; }
+  #vbox { border: 0; padding: 0; background: transparent; width: min(1100px, 94vw); max-width: 94vw; }
+  #vbox::backdrop { background: rgba(0,0,0,.85); }
+  .vb-inner { background: #fff; border-radius: 10px; padding: 14px 16px 18px; }
+  .vb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 600; }
+  .vb-close { border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: var(--muted); }
+  .vb-body { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; max-width: calc(var(--n, 2) * 520px); margin: 0 auto; }
+  .vb-body video { width: 100%; aspect-ratio: 1 / 1; border: 0; box-shadow: none; border-radius: 6px; max-height: 76vh; object-fit: contain; background: #000; }
+  .tabs button:hover { border-color: var(--accent); }
+  .tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (max-width: 720px) {
+    .viewer { padding: 12px; }
+    .sgrid { grid-template-columns: repeat(2, 1fr); }
+    .sgrid > .colhead, .sgrid > .rowlabel { display: none; }
+    .sgrid > .cell { order: var(--o); }
+    .mgrid { grid-template-columns: repeat(3, 1fr); }
+    .mgrid > .colhead, .mgrid > .rowlabel:first-child { display: none; }
+    .mgrid > .rowlabel { grid-column: 1 / -1; margin-top: 8px; }
+    .cell .m { display: block; text-align: center; font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="venue method-name">LimPlantGS</div>
+    <h1>Limited-View 3D Plant Reconstruction via<br>Geometric&#8209;Generative Prior&#8209;Guided 3D Gaussian Splatting</h1>
+    <p class="authors"><span>Lun Li</span><span>Hamidreza Kasaei</span></p>
+    <p class="affil">Department of Artificial Intelligence, Bernoulli Institute, University of Groningen, The Netherlands</p>
+    <div class="rule"></div>
+  </div>
+</header>
+
+<section id="results">
+  <div class="wrap">
+    <h2>Results</h2>
+    <p>Choose a dataset. All reconstructions of a scene are rendered along the same camera path and play in sync.</p>
+    <div class="viewer">
+      <div class="tabs" id="groups" role="tablist"></div>
+      <p class="group-note" id="groupNote"></p>
+      <div id="gallery"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Interactive Robot Learning Lab &middot; University of Groningen</div>
+</footer>
+
+<dialog id="lightbox"><img alt=""></dialog>
+<dialog id="vbox"><div class="vb-inner"><div class="vb-head"><span class="vb-title"></span><button type="button" class="vb-close" aria-label="Close">&times;</button></div><div class="vb-body"></div></div></dialog>
+
+<script>
+  const box = document.getElementById('lightbox');
+  const boxImg = box.querySelector('img');
+  document.querySelectorAll('img.zoom').forEach(img => {
+    img.addEventListener('click', () => {
+      boxImg.src = img.src; boxImg.alt = img.alt; box.showModal();
+    });
+  });
+  box.addEventListener('click', () => box.close());
+
+  // ---- Results gallery ----
+  const ALL = [['3dgs', '3DGS'], ['dngaussian', 'DNGaussian'], ['sparsegs', 'SparseGS'], ['fsgs', 'FSGS'], ['difix3d', 'Difix3D+']];
+  const GROUPS = [
+    { name: 'Handheld lemons', note: 'Self-collected, human-captured with a smartphone. 16 training views.',
+      baselines: ALL, scenes: [['lemonM', 'Lemon cluster'], ['lemon', 'Single lemon']] },
+    { name: 'Robot lemons', note: 'Self-collected, robot-captured from one side with 4 or 8 training views.',
+      baselines: ALL, scenes: [['robot4', '4 views'], ['robot8', '8 views']] },
+    { name: 'Splanting', note: 'Public Splanting dataset (Ojo et al., 2024): plants of different species, growth stages and backgrounds. 16 training views.',
+      baselines: [ALL[0]], scenes: [['brassica', 'Brassica'], ['smallbrassica', 'Small brassica'], ['chickpea', 'Chickpea'], ['lentil', 'Lentil'],
+                                   ['pea1', 'Pea plant 1'], ['pea2', 'Pea plant 2'], ['pea3', 'Pea plant 3'], ['wheat', 'Wheat']] },
+    { name: 'Greenhouse sweet pepper', note: 'Public greenhouse sweet pepper dataset (Magistri et al., 2025): robot-captured, single-sided. 4 training views.',
+      baselines: [ALL[0]], scenes: [['pepper3', 'Episode 3'], ['pepper4', 'Episode 4'], ['pepper5', 'Episode 5'], ['pepper7', 'Episode 7'], ['pepper14', 'Episode 14']] },
+  ];
+  const gallery = document.getElementById('gallery');
+  let current = 0;
+
+  const vid = src => `<video src="${src}" muted loop playsinline autoplay preload="auto" title="Click to enlarge"></video>`;
+  const clip = (scene, m) => `static/clips/${scene}_${m}.mp4`;
+
+  function show(gi) {
+    current = gi;
+    const G = GROUPS[gi];
+    document.getElementById('groupNote').textContent = G.note;
+    const tabs = document.getElementById('groups');
+    tabs.innerHTML = '';
+    GROUPS.forEach((g, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = g.name;
+      if (i === gi) b.className = 'on';
+      b.addEventListener('click', () => show(i));
+      tabs.appendChild(b);
+    });
+
+    let html = '';
+    if (G.baselines.length > 1) {
+      // one row per scene: all baselines + ours
+      const cols = G.baselines.length + 1;
+      html += `<div class="mgrid" style="--cols:${cols}">`;
+      html += `<div class="rowlabel"></div>` + G.baselines.map(b => `<div class="colhead">${b[1]}</div>`).join('') + `<div class="colhead ours">Ours</div>`;
+      G.scenes.forEach(([id, label]) => {
+        html += `<div class="rowlabel">${label}</div>`;
+        html += G.baselines.map(b => `<div class="cell"><span class="m">${b[1]}</span>${vid(clip(id, b[0]))}</div>`).join('');
+        html += `<div class="cell"><span class="m ours">Ours</span>${vid(clip(id, 'ours'))}</div>`;
+      });
+      html += `</div>`;
+    } else {
+      // two rows (3DGS, Ours), one column per scene
+      const n = G.scenes.length;
+      html += `<div class="sgrid" style="--cols:${n}">`;
+      html += `<div class="rowlabel"></div>` + G.scenes.map(([, l]) => `<div class="colhead scene">${l}</div>`).join('');
+      [['3dgs', '3DGS'], ['ours', 'Ours']].forEach(([m, ml]) => {
+        html += `<div class="rowlabel${m === 'ours' ? ' ours' : ''}">${ml}</div>`;
+        html += G.scenes.map(([id, l]) => `<div class="cell" style="--o:${G.scenes.findIndex(x => x[0] === id) * 2 + (m === 'ours' ? 1 : 0)}"><span class="m${m === 'ours' ? ' ours' : ''}">${l} &middot; ${ml}</span>${vid(clip(id, m))}</div>`).join('');
+      });
+      html += `</div>`;
+    }
+    gallery.innerHTML = html;
+    sync();
+  }
+
+  // keep every video of the current dataset in step with the first one
+  function sync() {
+    const vids = [...gallery.querySelectorAll('video')];
+    if (!vids.length) return;
+    const master = vids[0];
+    vids.forEach(v => {
+      v.play().catch(() => {});
+      if (v !== master) v.addEventListener('loadeddata', () => { v.currentTime = master.currentTime; });
+    });
+    master.addEventListener('timeupdate', () => {
+      vids.forEach(v => {
+        if (v !== master && v.readyState >= 2 && Math.abs(v.currentTime - master.currentTime) > 0.1) v.currentTime = master.currentTime;
+      });
+    });
+  }
+
+  // click a video: enlarge it next to Ours of the same scene
+  const vbox = document.getElementById('vbox');
+  gallery.addEventListener('click', e => {
+    const v = e.target.closest('video'); if (!v) return;
+    const src = v.getAttribute('src');
+    const [, scene, method] = src.match(/clips\/(.+)_([a-z0-9]+)\.mp4$/);
+    const G = GROUPS[current];
+    const sceneLabel = G.scenes.find(x => x[0] === scene)[1];
+    const name = method === 'ours' ? 'Ours' : (ALL.find(x => x[0] === method) || [, method])[1];
+    const items = method === 'ours' ? [['ours', 'Ours']] : [[method, name], ['ours', 'Ours']];
+    vbox.querySelector('.vb-title').textContent = `${G.name} \u00b7 ${sceneLabel}`;
+    vbox.querySelector('.vb-body').innerHTML = items.map(([m, l]) =>
+      `<figure><div class="colhead${m === 'ours' ? ' ours' : ''}">${l}</div><video src="${clip(scene, m)}" muted loop playsinline autoplay></video></figure>`).join('');
+    vbox.querySelector('.vb-body').style.setProperty('--n', items.length);
+    vbox.showModal();
+    const vs = [...vbox.querySelectorAll('video')];
+    vs.forEach(x => { x.addEventListener('loadeddata', () => { x.currentTime = v.currentTime; x.play().catch(() => {}); }); });
+    vs[0].addEventListener('timeupdate', () => { if (vs[1] && Math.abs(vs[1].currentTime - vs[0].currentTime) > 0.1) vs[1].currentTime = vs[0].currentTime; });
+  });
+  vbox.addEventListener('click', e => { if (e.target === vbox || e.target.closest('.vb-close')) { vbox.close(); vbox.querySelector('.vb-body').innerHTML = ''; } });
+
+  show(0);
+</script>
+</body>
+</html>
